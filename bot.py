@@ -14,7 +14,6 @@ def to_vn_time(utc_str):
     if not utc_str:
         return "N/A"
     try:
-        # Lấy phần ngày giờ, bỏ phần Z hoặc milliseconds
         clean = utc_str[:19].replace("T", " ")
         dt = datetime.strptime(clean, "%Y-%m-%d %H:%M:%S")
         vn = dt + timedelta(hours=7)
@@ -53,7 +52,7 @@ def fetch_markets():
             "limit": 20
         }, timeout=15)
         data = r.json()
-        return data.get("markets", data.get("data", []))
+        return data.get("data", data.get("markets", []))
     except Exception as e:
         print("API error:", e)
         return []
@@ -68,18 +67,18 @@ def format_msg(m):
     cats = ", ".join(m.get("categories", [])) or "N/A"
 
     return (
-        f"New market on 42\n\n"
-        f"{question}\n\n"
-        f"Status: {status}\n"
-        f"Created: {created} (VN)\n"
-        f"Live luc: {start} (VN)\n"
-        f"Volume: {volume:.1f}\n"
-        f"Category: {cats}\n\n"
-        f"{address}"
+        f"🆕 <b>Market mới trên 42</b>\n\n"
+        f"<b>{question}</b>\n\n"
+        f"Status: <code>{status}</code>\n"
+        f"Created: <code>{created}</code> (VN)\n"
+        f"Live lúc: <code>{start}</code> (VN)\n"
+        f"Volume: <code>{volume:.1f}</code>\n"
+        f"Category: <code>{cats}</code>\n\n"
+        f"<code>{address}</code>"
     )
 
 def main():
-    print("Bot is running... (new markets + VN time)")
+    print("Bot is running... (new markets every 30s, VN time)")
     known = load_state()
     first_run = len(known) == 0
 
@@ -96,7 +95,7 @@ def main():
         if new_ones and not first_run:
             for m in reversed(new_ones):
                 send_telegram(format_msg(m))
-                print("Sent:", m.get("question")[:50])
+                print("Sent:", m.get("question")[:60])
                 time.sleep(1)
 
         if new_ones:
